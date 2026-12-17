@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Maniacs Manager - Abdelmonem Edition</title>
+<style>
+body{font-family:Arial;background:#0f3d24;color:#fff;text-align:center;margin:0;padding:10px}
+h1{color:#ffd700}
+.card{background:#1a5c38;padding:15px;border-radius:15px;margin:10px auto;max-width:500px}
+button{background:#ffd700;color:#000;border:none;padding:12px 20px;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px;font-size:16px}
+button:hover{background:#fff}
+select,input{padding:10px;border-radius:8px;width:90%;margin:5px}
+#field{width:100%;max-width:500px;height:300px;background:linear-gradient(#2ecc71,#27ae60);border:3px solid #fff;border-radius:10px;position:relative;overflow:hidden;margin:10px auto}
+.player{position:absolute;width:22px;height:22px;background:#ffd700;border-radius:50%;text-align:center;font-size:12px;line-height:22px;color:#000;transition:all 0.8s}
+.ball{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;transition:all 0.8s}
+.bar{height:15px;background:#333;border-radius:10px;overflow:hidden}
+.bar div{height:100%;background:#ffd700}
+</style>
+</head>
+<body>
+<h1>⚽ FOOTBALL MANIACS MANAGER</h1>
+<p>المدرب: عبد المنعم | الموسم 2026</p>
+
+<div id="setup" class="card">
+<h2>1. اختار فريقك</h2>
+<select id="team">
+<option value="الأهلي">الأهلي 🦅 - قوة 88</option>
+<option value="الزمالك">الزمالك 🏹 - قوة 85</option>
+<option value="ريال مدريد">ريال مدريد 👑 - قوة 92</option>
+<option value="برشلونة">برشلونة 🔵🔴 - قوة 90</option>
+<option value="مانشستر سيتي">مانشستر سيتي 💙 - قوة 93</option>
+</select>
+<h2>2. اختار التشكيلة</h2>
+<select id="formation">
+<option value="4-4-2">4-4-2 متوازن</option>
+<option value="4-3-3">4-3-3 هجومي 🔥</option>
+<option value="5-3-2">5-3-2 دفاعي 🛡️</option>
+</select>
+<h2>3. اسم مدربك</h2>
+<input id="coach" value="Abdelmonem" />
+<br><button onclick="startGame()">ابدأ الموسم 🚀</button>
+</div>
+
+<div id="game" class="card" style="display:none">
+<h2 id="myTeam">فريقي</h2>
+<p>💰 الميزانية: <span id="money">50</span> مليون | 🏆 النقاط: <span id="points">0</span> | الجولة: <span id="week">1</span>/10</p>
+<div class="bar"><div id="moraleBar" style="width:70%"></div></div>
+<p>معنويات الفريق: <span id="morale">70%</span></p>
+
+<h3>سوق الانتقالات</h3>
+<button onclick="buyPlayer('مهاجم خارق - 15M',15,10)">مهاجم خارق 15M +10 هجوم</button>
+<button onclick="buyPlayer('مدافع صخرة - 10M',10,8)">مدافع صخرة 10M +8 دفاع</button>
+
+<h3>خطة الماتش الجاي ضد <span id="opponent">الخصم</span></h3>
+<button onclick="setTactic('هجوم')">هجوم 🔥</button>
+<button onclick="setTactic('متوازن')">متوازن ⚖️</button>
+<button onclick="setTactic('دفاع')">دفاع 🛡️</button>
+<p>خطتك الحالية: <b id="tactic">متوازن</b></p>
+<button onclick="playMatch()" style="background:#fff;font-size:18px">▶️ العب الماتش - أنيميشن 3D</button>
+
+<div id="field"><div id="players"></div><div class="ball" id="ball" style="left:240px;top:140px"></div></div>
+<p id="commentary">الماتش لسه مبدأش... الجمهور مستنيك يا كوتش!</p>
+<p id="result"></p>
+<button onclick="nextWeek()" id="nextBtn" style="display:none">الجولة الجاية ➡️</button>
+</div>
+
+<script>
+let money=50, points=0, week=1, tactic='متوازن', attack=80, defense=80, morale=70;
+let teams=['بيراميدز','الاتحاد','ليفربول','تشيلسي','بايرن ميونخ','النصر','الهلال'];
+function startGame(){
+  document.getElementById('setup').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('myTeam').innerText = document.getElementById('team').value + ' - تشكيلة ' + document.getElementById('formation').value;
+  updateOpponent();
+}
+function updateOpponent(){ document.getElementById('opponent').innerText = teams[week-1] || 'فريق قوي'; }
+function setTactic(t){ tactic=t; document.getElementById('tactic').innerText=t; }
+function buyPlayer(name,cost,boost){
+  if(money<cost){ alert('فلوسك مش كفاية!'); return; }
+  money-=cost; attack+=boost; morale+=5;
+  document.getElementById('money').innerText=money;
+  document.getElementById('commentary').innerText='تم التعاقد مع '+name+'! الجمهور فرحان 🎉';
+  updateUI();
+}
+function updateUI(){
+  document.getElementById('points').innerText=points;
+  document.getElementById('week').innerText=week;
+  document.getElementById('morale').innerText=morale+'%';
+  document.getElementById('moraleBar').style.width=morale+'%';
+}
+function playMatch(){
+  let comments=['هجمة خطيرة...','الكورة في نص الملعب','الجمهور بيولع!','تسديدة...','المدرب بيزعق من بره','مرتدة سريعة!!'];
+  let i=0;
+  let playersDiv=document.getElementById('players');
+  playersDiv.innerHTML='';
+  for(let k=0;k<10;k++){
+    let d=document.createElement('div'); d.className='player'; d.innerText='⚽'; d.style.left=Math.random()*440+'px'; d.style.top=Math.random()*260+'px'; playersDiv.appendChild(d);
+  }
+  let interval=setInterval(()=>{
+    document.getElementById('commentary').innerText=comments[i%comments.length];
+    document.getElementById('ball').style.left=Math.random()*440+'px';
+    document.getElementById('ball').style.top=Math.random()*260+'px';
+    document.querySelectorAll('.player').forEach(p=>{p.style.left=Math.random()*440+'px'; p.style.top=Math.random()*260+'px';});
+    i++; if(i>5){ clearInterval(interval); finishMatch(); }
+  },800);
+}
+function finishMatch(){
+  let oppPower=70+Math.random()*25;
+  let myPower=attack + (tactic=='هجوم'?8:tactic=='دفاع'?-2:0) + morale/10;
+  let myGoals=Math.floor(Math.random()*4 * (myPower/oppPower));
+  let oppGoals=Math.floor(Math.random()*3 * (oppPower/myPower));
+  let res='';
+  if(myGoals>oppGoals){ points+=3; morale+=8; res='🏆 فوز! '+myGoals+' - '+oppGoals; }
+  else if(myGoals==oppGoals){ points+=1; res='🤝 تعادل '+myGoals+' - '+oppGoals; }
+  else { morale-=5; res='😔 خسارة '+myGoals+' - '+oppGoals; }
+  document.getElementById('result').innerText=res;
+  document.getElementById('commentary').innerText='انتهى الماتش! '+res;
+  document.getElementById('nextBtn').style.display='inline-block';
+  updateUI();
+}
+function nextWeek(){
+  week++;
+  if(week>10){ alert('الموسم خلص! نقاطك: '+points+' - '+(points>=20?'انت بطل الدوري يا كوتش! 🏆':'حاول تاني يا كوتش')); location.reload(); return; }
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('result').innerText='';
+  updateOpponent(); updateUI();
+}
+</script>
+</body>
+</html>
